@@ -21,7 +21,7 @@ This means that every step of the tutorial can be checked out,
 so that you can start this tutorial from any step,
 and any step can be skipped.
 
-1. [Set up web service](#1-set-up web-service)
+1. [Set up web service](#1-set-up-web-service)
 
 
 ### 1. Set up web service
