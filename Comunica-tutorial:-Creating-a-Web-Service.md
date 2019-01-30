@@ -86,6 +86,7 @@ engine.query(query, { sources: sources }).then(result => {
     // use the result here
 });
 ```
+Note that `query` is a variable containing the SPARQL query here.
 
 #### 2.2 Handling the result stream
 Comunica returns its results as a [Stream](https://github.com/RubenVerborgh/AsyncIterator#readme),
