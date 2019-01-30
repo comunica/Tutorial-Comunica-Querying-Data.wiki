@@ -23,6 +23,7 @@ and any step can be skipped.
 
 1. [Set up web service](#1-set-up-web-service)
 1. [Query 5 people](#2-query-5-people)
+1. [Stream the results](#3-stream-the-results)
 
 
 ### 1. Set up web service
@@ -109,3 +110,5 @@ result.bindingsStream.on('end', () => res.send(bindings));
 ```
 
 When we start our server now, we get an array of 5 names when accessing http://localhost:3000 .
+
+### 3. Stream the results
