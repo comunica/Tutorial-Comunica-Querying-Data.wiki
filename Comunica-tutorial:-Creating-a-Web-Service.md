@@ -22,6 +22,7 @@ so that you can start this tutorial from any step,
 and any step can be skipped.
 
 1. [Set up web service](#1-set-up-web-service)
+1. [Query 5 people](#2-query-5-people)
 
 
 ### 1. Set up web service
@@ -40,3 +41,70 @@ A tutorial on how to get started with Express can be found [here](https://expres
 Following that will give you a working web service that you can run using `node index.js`
 (which is what we named our file),
 after which you can see the response on http://localhost:3000 .
+
+### 2. Query 5 people
+(_Optional: skip this step by executing `git checkout tutorial-step/2`_)
+
+For this step we will query 5 people born in Belgium and return their names.
+Specifically, we want to query DBpedia with the following SPARQL query and return the values for `?name`:
+```sparql
+PREFIX dbpedia-owl: <http://dbpedia.org/ontology/>
+PREFIX foaf: <http://xmlns.com/foaf/0.1/>
+
+SELECT ?name
+{ 
+    ?person dbpedia-owl:birthPlace <http://dbpedia.org/resource/Belgium>;
+            foaf:name ?name.
+}
+LIMIT 5
+```
+
+#### 2.1 Comunica
+To use Comunica to solve SPARQL queries in your application, there is the `@comunica/actor-init-sparql` npm package,
+which is what we're going to use here.
+
+Specifically, once installed, we're going to use the `newEngine` function: 
+```javascript
+const newEngine = require('@comunica/actor-init-sparql').newEngine;
+const engine = newEngine();
+```
+
+This provides us with a Comunica engine we can use to solve SPARQL queries.
+For DBpedia we are going to use its [TPF](http://linkeddatafragments.org/) endpoint: http://fragments.dbpedia.org/2016-04/en . Comunica requires an array of sources as an input besides the query:
+```javascript
+const sources = [
+    { type: 'hypermedia', value: 'http://fragments.dbpedia.org/2016-04/en' }
+];
+```
+The type indicates that this is a source that can be navigated through the use of hypermedia controls.
+The type can also be set to `auto`, in that case Comunica automatically determines the type.
+
+The engine can then be queried using the query function, which returns a 
+[Promise](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Guide/Using_promises) containing the result:
+```javascript
+engine.query(query, { sources: sources }).then(result => {
+    // use the result here
+});
+```
+
+#### 2.2 Handling the result stream
+Comunica returns its results as a [Stream](https://github.com/RubenVerborgh/AsyncIterator#readme),
+meaning we will need to drain the results from this stream and then return them here.
+Streams fire a `data` event if they have a result, and an `end` event if they're finished, 
+so we will make use of these to get our results.
+The results themselves are [Maps](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Map),
+with the keys being the variables of the query, in this case `?name`,
+and the values being [RDF.js](https://rdf.js.org/) objects.
+
+We can use the following code to collect the bindings:
+```javascript
+const bindings = [];
+result.bindingsStream.on('data', data => bindings.push(data.get('?name').value));
+```
+
+Once we have all the results our server can respond with the array:
+```javascript
+result.bindingsStream.on('end', () => res.send(bindings));
+```
+
+When we start our server now, we get an array of 5 names when accessing http://localhost:3000 .
