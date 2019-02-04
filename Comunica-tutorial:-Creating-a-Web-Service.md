@@ -112,3 +112,18 @@ result.bindingsStream.on('end', () => res.send(bindings));
 When we start our server now, we get an array of 5 names when accessing http://localhost:3000 .
 
 ### 3. Stream the results
+(_Optional: skip this step by executing `git checkout tutorial-step/3`_)
+
+In the next step we want to return all the results instead of just the first 5. Since there might be a lot of results we don't want to wait until we get all of them though. Fortunately Comunica can stream the results it found so far even if it's not yet finished with the query. We will use this to directly stream the results to the user.
+
+#### 3.1 Stream to the user
+In the previous step we already saw how to use the result stream returned by Comunica. The biggest change here will be how to also use the Express response as a stream. For this there is the `write` function in the response object, which writes data to the response but doesn't close it yet.
+```javascript
+result.bindingsStream.on('data', data => res.write(data.get('?name').value + '\n'));
+```
+When we are done we have to manually close the response though using the `end` function:
+```javascript
+result.bindingsStream.on('end', () => res.end());
+```
+
+Don't forget to remove the `LIMIT 5` from the query so you get all the results!
