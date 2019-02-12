@@ -22,8 +22,9 @@ so that you can start this tutorial from any step,
 and any step can be skipped.
 
 1. [Set up web service](#1-set-up-web-service)
-1. [Query 5 people](#2-query-5-people)
-1. [Stream the results](#3-stream-the-results)
+2. [Query 5 people](#2-query-5-people)
+3. [Stream the results](#3-stream-the-results)
+4. [Add a parameter](#4-add-a-parameter)
 
 
 ### 1. Set up web service
@@ -127,3 +128,48 @@ result.bindingsStream.on('end', () => res.end());
 ```
 
 Don't forget to remove the `LIMIT 5` from the query so you get all the results!
+
+### 4. Add a parameter
+(_Optional: skip this step by executing `git checkout tutorial-step/4`_)
+
+This step will show how your query results can be adapted based on API parameters.
+For this we are going to allow users to add a query parameter to the request URL,
+so that the API can be called like this: http://localhost:3000/?city=Ghent .
+
+These query parameters can be accessed in Express by accessing the `query` property of the response object.
+So in this case we use `const city = req.query.city;`.
+
+#### 3.1 Dynamic SPARQL queries
+When you want to insert user data into queries, it is important to sanitize that data.
+Otherwise, data can be [injected](https://xkcd.com/327/) causing your query to suddenly destroy your own database.
+You can either go through the effort of doing this yourself, or use libraries that allow you to inject data safely.
+
+Since this is out of scope for this tutorial,
+we are not going to do this and just go for the unsafe route,
+but remember this when you're builing an application on your own.
+
+We are going to use simple string replacement in our query:
+we'll add a special string that will be replaced with the given city name every time the API is called.
+```sparql
+const queryTemplate = `
+PREFIX dbpedia-owl: <http://dbpedia.org/ontology/>
+PREFIX foaf: <http://xmlns.com/foaf/0.1/>
+PREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>
+
+SELECT ?name
+{ 
+    ?person dbpedia-owl:birthPlace <http://dbpedia.org/resource/Belgium>;
+            foaf:name ?name.
+    
+    %CITY%
+}
+`;
+```
+
+For every call we will want to replace `%CITY%` with the correct triple pattern,
+and if there is no query parameter we will just ignore it.
+```javascript
+let query = queryTemplate.replace('%CITY%', city ? `?person dbpedia-owl:birthPlace [ rdfs:label "${city}"@en ].` : '');
+```
+
+Now try calling your API with some (Belgian) city names as parameter: http://localhost:3000/?city=Ghent
