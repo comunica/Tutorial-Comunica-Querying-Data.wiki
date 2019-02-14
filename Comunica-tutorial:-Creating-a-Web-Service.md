@@ -25,6 +25,7 @@ and any step can be skipped.
 2. [Query 5 people](#2-query-5-people)
 3. [Stream the results](#3-stream-the-results)
 4. [Add a parameter](#4-add-a-parameter)
+5. [Federated querying](#5-federated-querying)
 
 
 ### 1. Set up web service
@@ -173,3 +174,68 @@ let query = queryTemplate.replace('%CITY%', city ? `?person dbpedia-owl:birthPla
 ```
 
 Now try calling your API with some (Belgian) city names as parameter: http://localhost:3000/?city=Ghent
+
+### 5. Federated querying
+(_Optional: skip this step by executing `git checkout tutorial-step/5`_)
+
+So far we have been querying http://fragments.dbpedia.org/2016-04/en for our results.
+But one of the advantages of linked data is being able to easily combine results from different sources,
+so we want to make use of that in our evolving API.
+Unlike many other query engines, Comunica supports querying over multiple sources out of the box,
+and has a querying algorithm that guarantees full correctness and completeness.
+
+Adding additional sources is quite easy.
+Our `sources` variable is an array,
+so we just have to add additional elements to that array so Comunica knows where to find the data.
+In this case we are also going to add data from the [Harvard Library](http://data.linkeddatafragments.org/harvard)
+and [VIAF](http://data.linkeddatafragments.org/viaf), which can be used to match library data to DBpedia entries.
+
+```javascript
+const sources = [
+    { type: 'hypermedia', value: 'http://fragments.dbpedia.org/2016-04/en' },
+    { type: 'hypermedia', value: 'http://data.linkeddatafragments.org/viaf' },
+    { type: 'hypermedia', value: 'http://data.linkeddatafragments.org/harvard' }
+];
+```
+
+We are going to combine these data sources to find books written by Belgian authors.
+
+The Harvard dataset contains triples of book contributors:
+```sparql
+?book dc:contributor [ foaf:name ?name ];
+      dc:title ?title.
+```
+and the VIAF dataset can be used to link them to the Belgian people we already had previously:
+```sparql
+?viafID schema:sameAs ?person;
+        schema:name ?name.
+```
+giving us the following query (template):
+```sparql
+PREFIX dbpedia-owl: <http://dbpedia.org/ontology/>
+PREFIX dc: <http://purl.org/dc/terms/>
+PREFIX foaf: <http://xmlns.com/foaf/0.1/>
+PREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>
+PREFIX schema: <http://schema.org/>
+SELECT ?name ?title
+{ 
+    ?person dbpedia-owl:birthPlace <http://dbpedia.org/resource/Belgium>.
+    %CITY%
+    
+    ?viafID schema:sameAs ?person;
+            schema:name ?name.
+    ?book dc:contributor [ foaf:name ?name ];
+          dc:title ?title.
+}
+```
+
+And that's it for the querying part!
+Comunica will take care of all the rest.
+
+Now we still need to return the new results to the user,
+which are now stored in the new binding variable.
+You can return these in any style you prefer, we did it as follows:
+
+```javascript
+result.bindingsStream.on('data', data => res.write(`${data.get('?name').value}: ${data.get('?title').value}\n`) );
+```
