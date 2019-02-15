@@ -26,6 +26,7 @@ and any step can be skipped.
 3. [Stream the results](#3-stream-the-results)
 4. [Add a parameter](#4-add-a-parameter)
 5. [Federated querying](#5-federated-querying)
+6. [Streaming HTML](#6-streaming-html)
 
 
 ### 1. Set up web service
@@ -239,3 +240,90 @@ You can return these in any style you prefer, we did it as follows:
 ```javascript
 result.bindingsStream.on('data', data => res.write(`${data.get('?name').value}: ${data.get('?title').value}\n`) );
 ```
+
+### 6. Federated querying
+(_Optional: skip this step by executing `git checkout tutorial-step/6`_)
+
+Currently we are just dumping raw data on the user as a response,
+but besides just streaming SPARQL results,
+we can also stream HTML output.
+This allows us to still stream the results,
+but also provide a prettier view to the end user.
+
+These days most browsers support incomplete HTML,
+we can make use of this by sending partial HTML results back to the browser based on our SPARQL result stream.
+
+#### 6.1 HTML
+The header of the HTML is not going to change, so that can already be sent initially,
+This includes a title based on the chosen city, and a link to your css (that we're going to talk about later).
+```javascript
+res.set('content-type', 'text/html; charset=utf-8');
+
+res.write(`
+    <!DOCTYPE HTML PUBLIC "-//W3C//DTD HTML 4.01 Transitional//EN">
+    <html>
+    <head>
+        <title>Belgian writers${city ? ' from ' + city : ''}</title>
+        <link rel="stylesheet" href="style.css">
+    </head>
+    <body>
+    <ul>
+`);
+```
+
+After that we can send list items for every result that the SPARQL query returns:
+```javascript
+result.bindingsStream.on('data', data => {
+    res.write('<li>');
+    res.write(`<h3>${data.get('?title').value}</h3>`);
+    res.write(`<emph>Author: ${data.get('?name').value}</emph>`);
+    res.write('</li>');
+} );
+```
+
+And finally we can return the end of our HTML document when finished
+```javascript
+result.bindingsStream.on('end', () => res.end('</ul></body></html>'));
+```
+
+#### 6.2 CSS
+As mentioned above, we also added a CSS document to enhance the appearance of our results.
+```css
+* {margin: 0; padding: 0;}
+
+div {
+    margin: 20px;
+}
+
+ul {
+    list-style-type: none;
+}
+
+h3 {
+    font: bold 20px/1.5 Helvetica, Verdana, sans-serif;
+}
+
+li p {
+    font: 200 12px/1.5 Georgia, Times New Roman, serif;
+}
+
+li {
+    padding: 10px;
+    overflow: auto;
+}
+
+li:hover {
+    background: #eee;
+    cursor: pointer;
+}
+```
+We put this in a separate folder called `public` where we store all our publically accessible files.
+We then still have to tell Express to share that folder though.
+Fortunately there is a simple command for this:
+```javascript
+app.use(express.static('public'));
+```
+This will cause all files in that folder to be available on our server after restarting,
+their path being relative to the root path of the server.
+
+Your results will already look much better now.
