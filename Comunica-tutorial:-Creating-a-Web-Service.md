@@ -27,6 +27,7 @@ and any step can be skipped.
 4. [Add a parameter](#4-add-a-parameter)
 5. [Federated querying](#5-federated-querying)
 6. [Streaming HTML](#6-streaming-html)
+7. [Add more fields](#7-add-more-fields)
 
 
 ### 1. Set up web service
@@ -327,3 +328,71 @@ This will cause all files in that folder to be available on our server after res
 their path being relative to the root path of the server.
 
 Your results will already look much better now.
+
+### 7. Add more fields
+(_Optional: skip this step by executing `git checkout tutorial-step/7`.
+Congratulations on finishing the tutorial really really fast!_)
+
+For the final step, we are going to add a few more fields in our output result,
+showcasing some of the possibilities when linking multiple datasets together.
+
+A simple one to add is the publisher of the book:
+```sparql
+?book dc:publisher ?publisher.
+```
+
+None of these datasets have a picture of the book unfortunately
+(_new challenge: find and link another dataset that does_),
+but DBpedia does contain the image of the author, so we will use that instead.
+```sparql
+?person dbpedia-owl:thumbnail ?thumbnail.
+```
+
+Giving us our final SPARQL query:
+```sparql
+PREFIX dbpedia-owl: <http://dbpedia.org/ontology/>
+PREFIX dc: <http://purl.org/dc/terms/>
+PREFIX foaf: <http://xmlns.com/foaf/0.1/>
+PREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>
+PREFIX schema: <http://schema.org/>
+SELECT ?name ?title ?publisher ?thumbnail
+{ 
+    ?person dbpedia-owl:birthPlace <http://dbpedia.org/resource/Belgium>.
+    %CITY%
+    
+    ?viafID schema:sameAs ?person;
+            schema:name ?name.
+    ?book dc:contributor [ foaf:name ?name ];
+          dc:title ?title;
+          dc:publisher ?publisher.
+  
+    ?person dbpedia-owl:thumbnail ?thumbnail.
+}
+```
+
+We then also need to output these in our html:
+```javascript
+result.bindingsStream.on('data', data => {
+    res.write('<li>');
+    res.write(`<img src="${data.get('?thumbnail').value}" />`);
+    res.write(`<h3>${data.get('?title').value}</h3>`);
+    res.write(`<emph>Author: ${data.get('?name').value}</emph>`);
+    res.write(`<p>Publisher: ${data.get('?publisher').value}</p>`);
+    res.write('</li>');
+} );
+```
+
+Additionally, we also update our CSS file to represent the images:
+```css
+li img {
+    float: left;
+    margin: 0 15px 0 0;
+
+    max-width: 100px;
+    max-height: 100px;
+    height: auto;
+    width:auto;
+}
+```
+
+And that's it, we're done! You can enjoy the great website you created now!
