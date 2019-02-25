@@ -242,7 +242,7 @@ You can return these in any style you prefer, we did it as follows:
 result.bindingsStream.on('data', data => res.write(`${data.get('?name').value}: ${data.get('?title').value}\n`) );
 ```
 
-### 6. Federated querying
+### 6. Streaming HTML
 (_Optional: skip this step by executing `git checkout tutorial-step/6`_)
 
 Currently we are just dumping raw data on the user as a response,
@@ -330,8 +330,7 @@ their path being relative to the root path of the server.
 Your results will already look much better now.
 
 ### 7. Add more fields
-(_Optional: skip this step by executing `git checkout tutorial-step/7`.
-Congratulations on finishing the tutorial really really fast!_)
+(_Optional: skip this step by executing `git checkout tutorial-step/7`._)
 
 For the final step, we are going to add a few more fields in our output result,
 showcasing some of the possibilities when linking multiple datasets together.
