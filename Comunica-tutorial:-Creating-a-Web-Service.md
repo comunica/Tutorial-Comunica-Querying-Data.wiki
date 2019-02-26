@@ -33,19 +33,54 @@ and any step can be skipped.
 ### 1. Set up web service
 (_Optional: skip this step by executing `git checkout tutorial-step/1`_)
 
-To start the project, set up your project using `npm init`.
-Now would also be a good time to create a git project and link it in your npm project.
-You are free to choose the settings for your npm project.
-We also added a README and LICENSE text to our repository.
+In this first step, we are going to set up the basics for our Web service.
 
-#### 1.1 Express
-Express is one of the most popular frameworks for setting up a web service in Node.js,
+#### 1.1. Initialize the project
+
+To start the project, set up your project with npm as follows:
+
+```
+$ npm init
+```
+
+You are free to choose the settings for your npm project.
+
+Optionally, you can initialize a new git project, and add README and LICENSE files.
+
+#### 1.2. Installing Express
+
+Express is one of the easiest and most popular frameworks for setting up a Web service in Node.js,
 which is why we are also going to use it for this tutorial.
-You can install it and add it to your npm config by running `npm install express`.
-A tutorial on how to get started with Express can be found [here](https://expressjs.com/en/starter/hello-world.html).
-Following that will give you a working web service that you can run using `node index.js`
-(which is what we named our file),
-after which you can see the response on http://localhost:3000 .
+
+Let's install it and add it to our project:
+
+```
+$ npm install express
+```
+
+#### 1.3. Setting up a Web service with Express
+
+Next, we can start writing the code for our Web service.
+
+Let's create a file called `index.js` with the following contents:
+
+```javascript
+const express = require('express');
+const app = express();
+const port = 3000;
+
+app.get('/', (req, res) => res.send('Hello World!'));
+
+app.listen(port, () => console.log(`Example app listening on port ${port}!`));
+```
+
+We can now start our service by running:
+
+```
+$ node index.js
+```
+
+This will start our service on http://localhost:3000/, which you can visit in your browser.
 
 ### 2. Query 5 people
 (_Optional: skip this step by executing `git checkout tutorial-step/2`_)
