@@ -259,17 +259,18 @@ Now try calling your API with some (Belgian) city names as parameter: http://loc
 ### 5. Federated querying
 (_Optional: skip this step by executing `git checkout tutorial-step/5`_)
 
-So far we have been querying http://fragments.dbpedia.org/2016-04/en for our results.
-But one of the advantages of linked data is being able to easily combine results from different sources,
-so we want to make use of that in our evolving API.
-Unlike many other query engines, Comunica supports querying over multiple sources out of the box,
-and has a querying algorithm that guarantees full correctness and completeness.
+So far we have been querying _a single source_ (http://fragments.dbpedia.org/2016-04/en) for our results.
+However, one of the advantages of linked data is being able to easily combine results from _different sources_,
+so we want to make use of that in our Web service.
 
-Adding additional sources is quite easy.
-Our `sources` variable is an array,
-so we just have to add additional elements to that array so Comunica knows where to find the data.
+Comunica supports querying over multiple sources out of the box,
+and has a querying algorithm that guarantees full correctness and completeness.
+Adding additional sources to Comunica is simple, since our `sources` variable is an array,
+so we just have to add additional elements to that array.
+
 In this case we are also going to add data from the [Harvard Library](http://data.linkeddatafragments.org/harvard)
 and [VIAF](http://data.linkeddatafragments.org/viaf), which can be used to match library data to DBpedia entries.
+Replace your `sources` constant with the following:
 
 ```javascript
 const sources = [
@@ -279,9 +280,10 @@ const sources = [
 ];
 ```
 
-We are going to combine these data sources to find books written by Belgian authors.
+We are going to change our query slightly by looking for books that are written by Belgian authors.
+This query will combine the data from these three sources.
 
-The Harvard dataset contains triples of book contributors:
+Concretely, the Harvard dataset contains triples of book contributors:
 ```sparql
 ?book dc:contributor [ foaf:name ?name ];
       dc:title ?title.
@@ -291,7 +293,8 @@ and the VIAF dataset can be used to link them to the Belgian people we already h
 ?viafID schema:sameAs ?person;
         schema:name ?name.
 ```
-giving us the following query (template):
+
+Combining this gives us the following query template:
 ```sparql
 PREFIX dbpedia-owl: <http://dbpedia.org/ontology/>
 PREFIX dc: <http://purl.org/dc/terms/>
@@ -310,16 +313,15 @@ SELECT ?name ?title
 }
 ```
 
-And that's it for the querying part!
-Comunica will take care of all the rest.
-
 Now we still need to return the new results to the user,
-which are now stored in the new binding variable.
+which are now stored in the new binding variable `?title`.
 You can return these in any style you prefer, we did it as follows:
 
 ```javascript
 result.bindingsStream.on('data', data => res.write(`${data.get('?name').value}: ${data.get('?title').value}\n`) );
 ```
+
+Restart your service, and try it our by visiting http://localhost:3000/?city=Ghent.
 
 ### 6. Streaming HTML
 (_Optional: skip this step by executing `git checkout tutorial-step/6`_)
