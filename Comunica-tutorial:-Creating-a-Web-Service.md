@@ -119,7 +119,7 @@ const engine = newEngine();
 
 This gives us a Comunica engine (`engine`) that we can use to execute SPARQL queries.
 
-#### 2.2 Query using Comunica
+#### 2.2. Query using Comunica
 
 Now that we have a query engine, we can start executing queries.
 Let's execute a query each time a request is being handled, by modifying our `app.get` callback.
@@ -154,7 +154,7 @@ engine.query(query, { sources: sources }).then(result => {
 ```
 _The return value of `engine.query` is a [Promise](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Guide/Using_promises). Instead of using `.then` to get its result, you can also [`await`](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Statements/async_function) its value._
 
-#### 2.3. Handling the result stream
+#### 2.3. Collecting the streaming results
 
 Comunica returns results in a _streaming_ way.
 This allows results to be processed as soon as they become available, even if the query execution takes a very long time.
