@@ -181,19 +181,28 @@ When we start our server now, we get an array of 5 names when accessing http://l
 ### 3. Stream the results
 (_Optional: skip this step by executing `git checkout tutorial-step/3`_)
 
-In the next step we want to return all the results instead of just the first 5. Since there might be a lot of results we don't want to wait until we get all of them though. Fortunately Comunica can stream the results it found so far even if it's not yet finished with the query. We will use this to directly stream the results to the user.
+In this next step, we will return _all results_ instead of just the first 5. As there might be _a lot_ of results, we don't want to wait until the query is completely finished before showing them. Fortunately Comunica _streams_ the results it found so far, even if it's not yet finished with the query. We will use this to directly stream the results to the user.
 
-#### 3.1 Stream to the user
-In the previous step we already saw how to use the result stream returned by Comunica. The biggest change here will be how to also use the Express response as a stream. For this there is the `write` function in the response object, which writes data to the response but doesn't close it yet.
+#### 3.1. Stream to the user
+
+In the previous step we already saw how to use the result stream returned by Comunica. The biggest change here is that we will use the Express response as a stream. For this, we can use the `write` function on the response object, which writes data to the response but doesn't close it yet.
+
+Let's replace our old `data` handler by the following:
+
 ```javascript
 result.bindingsStream.on('data', data => res.write(data.get('?name').value + '\n'));
 ```
-When we are done we have to manually close the response though using the `end` function:
+
+Next, remove our old `end` handler, and replace it with the following:
 ```javascript
 result.bindingsStream.on('end', () => res.end());
 ```
 
-Don't forget to remove the `LIMIT 5` from the query so you get all the results!
+This will manually close the response stream once all query results have been pushed.
+
+_Don't forget to remove the `LIMIT 5` from the query so you get all the results!_
+
+If you now visit you service on http://localhost:3000/, you should see a page that loads immediately, and continuously grows with new results.
 
 ### 4. Add a parameter
 (_Optional: skip this step by executing `git checkout tutorial-step/4`_)
