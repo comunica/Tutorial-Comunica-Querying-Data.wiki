@@ -99,17 +99,24 @@ SELECT ?name
 LIMIT 5
 ```
 
-#### 2.1 Comunica
-To use Comunica to solve SPARQL queries in your application, there is the `@comunica/actor-init-sparql` npm package,
-which is what we're going to use here.
+#### 2.1 Install Comunica
 
-Specifically, once installed, we're going to use the `newEngine` function: 
+We provide a default Comunica engine that contains most of the existing SPARQL features in the npm package `@comunica/actor-init-sparql`.
+
+Add it to your package by running:
+
+```
+$ npm install @comunica/actor-init-sparql
+```
+
+Once this package is installed, let's instantiate a new engine in our Web service by adding the following code to our `index.js` file: 
 ```javascript
 const newEngine = require('@comunica/actor-init-sparql').newEngine;
 const engine = newEngine();
 ```
 
-This provides us with a Comunica engine we can use to solve SPARQL queries.
+This gives us a Comunica engine (`engine`) that we can use to execute SPARQL queries.
+
 For DBpedia we are going to use its [TPF](http://linkeddatafragments.org/) endpoint: http://fragments.dbpedia.org/2016-04/en . Comunica requires an array of sources as an input besides the query:
 ```javascript
 const sources = [
