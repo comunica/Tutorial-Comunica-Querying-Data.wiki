@@ -212,19 +212,26 @@ For this we are going to allow users to add a query parameter to the request URL
 so that the API can be called like this: http://localhost:3000/?city=Ghent .
 
 These query parameters can be accessed in Express by accessing the `query` property of the response object.
-So in this case we use `const city = req.query.city;`.
+For this, let's add the following code at the _start_ of our `app.get` callback:
 
-#### 3.1 Dynamic SPARQL queries
+```javascript
+const city = req.query.city;
+```
+
+#### 4.1. Dynamic SPARQL queries
+
 When you want to insert user data into queries, it is important to sanitize that data.
 Otherwise, data can be [injected](https://xkcd.com/327/) causing your query to suddenly destroy your own database.
 You can either go through the effort of doing this yourself, or use libraries that allow you to inject data safely.
 
 Since this is out of scope for this tutorial,
 we are not going to do this and just go for the unsafe route,
-but remember this when you're builing an application on your own.
+but remember this when you're building an application on your own.
 
-We are going to use simple string replacement in our query:
-we'll add a special string that will be replaced with the given city name every time the API is called.
+Let's add our `city` parameter into our query using
+a special string that will be replaced with the given city name every time the API is called.
+Replace your `query` variable with the following:
+
 ```sparql
 const queryTemplate = `
 PREFIX dbpedia-owl: <http://dbpedia.org/ontology/>
@@ -241,7 +248,7 @@ SELECT ?name
 `;
 ```
 
-For every call we will want to replace `%CITY%` with the correct triple pattern,
+For every `app.get` call we will replace `%CITY%` with the correct triple pattern,
 and if there is no query parameter we will just ignore it.
 ```javascript
 let query = queryTemplate.replace('%CITY%', city ? `?person dbpedia-owl:birthPlace [ rdfs:label "${city}"@en ].` : '');
