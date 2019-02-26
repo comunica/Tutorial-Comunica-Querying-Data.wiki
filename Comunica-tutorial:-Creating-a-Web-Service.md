@@ -83,6 +83,9 @@ $ node index.js
 ```
 
 This will start our service on http://localhost:3000/, which you can visit in your browser.
+Pressing `Ctrl+C` will stop the service.
+
+_After making changes to your `index.js` file throughout this tutorial, make sure you properly restart the service by stopping it (`Ctrl+C`) and starting it again (`node index.js`)._
 
 ### 2. Query 5 people
 (_Optional: skip this step by executing `git checkout tutorial-step/2`_)
@@ -326,18 +329,21 @@ Restart your service, and try it our by visiting http://localhost:3000/?city=Ghe
 ### 6. Streaming HTML
 (_Optional: skip this step by executing `git checkout tutorial-step/6`_)
 
-Currently we are just dumping raw data on the user as a response,
-but besides just streaming SPARQL results,
-we can also stream HTML output.
+Up until now, we were just dumping raw data on the user as a response.
+Besides just streaming SPARQL results,
+we can also stream _HTML_ output.
 This allows us to still stream the results,
-but also provide a prettier view to the end user.
+but also provide a nicer view to the end user.
 
-These days most browsers support incomplete HTML,
+These days, most browsers support chunked HTML transfer,
 we can make use of this by sending partial HTML results back to the browser based on our SPARQL result stream.
 
 #### 6.1 HTML
+
 The header of the HTML is not going to change, so that can already be sent initially,
-This includes a title based on the chosen city, and a link to your css (that we're going to talk about later).
+This includes a title based on the chosen city, and a link to your css (that we're going to write later).
+Remove all calls to `res` in your `app.get` callback, and remove them with the following:
+
 ```javascript
 res.set('content-type', 'text/html; charset=utf-8');
 
@@ -353,7 +359,8 @@ res.write(`
 `);
 ```
 
-After that we can send list items for every result that the SPARQL query returns:
+After that we can send list items for every SPARQL query result:
+
 ```javascript
 result.bindingsStream.on('data', data => {
     res.write('<li>');
@@ -369,7 +376,9 @@ result.bindingsStream.on('end', () => res.end('</ul></body></html>'));
 ```
 
 #### 6.2 CSS
-As mentioned above, we also added a CSS document to enhance the appearance of our results.
+
+As mentioned above, let's create a CSS document called `public/style.css` to enhance the appearance of our results.
+
 ```css
 * {margin: 0; padding: 0;}
 
@@ -399,16 +408,16 @@ li:hover {
     cursor: pointer;
 }
 ```
-We put this in a separate folder called `public` where we store all our publically accessible files.
-We then still have to tell Express to share that folder though.
-Fortunately there is a simple command for this:
+
+Now, we have to tell Express that it has to expose this CSS file.
+Let's do this by adding the following line before our `app.get` call.
+
 ```javascript
 app.use(express.static('public'));
 ```
+
 This will cause all files in that folder to be available on our server after restarting,
 their path being relative to the root path of the server.
-
-Your results will already look much better now.
 
 ### 7. Add more fields
 (_Optional: skip this step by executing `git checkout tutorial-step/7`._)
@@ -416,19 +425,18 @@ Your results will already look much better now.
 For the final step, we are going to add a few more fields in our output result,
 showcasing some of the possibilities when linking multiple datasets together.
 
-A simple one to add is the publisher of the book:
+First, include the following into the query template to fetch the publisher of the book:
 ```sparql
 ?book dc:publisher ?publisher.
 ```
 
-None of these datasets have a picture of the book unfortunately
-(_new challenge: find and link another dataset that does_),
-but DBpedia does contain the image of the author, so we will use that instead.
+Since DBpedia contains images of authors,
+let's query that as well:
 ```sparql
 ?person dbpedia-owl:thumbnail ?thumbnail.
 ```
 
-Giving us our final SPARQL query:
+This gives us the following final SPARQL query:
 ```sparql
 PREFIX dbpedia-owl: <http://dbpedia.org/ontology/>
 PREFIX dc: <http://purl.org/dc/terms/>
@@ -450,7 +458,8 @@ SELECT ?name ?title ?publisher ?thumbnail
 }
 ```
 
-We then also need to output these in our html:
+Now, we are going to include these in our HTML results as follows:
+
 ```javascript
 result.bindingsStream.on('data', data => {
     res.write('<li>');
@@ -462,7 +471,7 @@ result.bindingsStream.on('data', data => {
 } );
 ```
 
-Additionally, we also update our CSS file to represent the images:
+Additionally, we also update our CSS file to style the images:
 ```css
 li img {
     float: left;
@@ -475,4 +484,4 @@ li img {
 }
 ```
 
-And that's it, we're done! You can enjoy the great website you created now!
+Restart your Web service one last time, and view it by visiting http://localhost:3000/?city=Ghent.
