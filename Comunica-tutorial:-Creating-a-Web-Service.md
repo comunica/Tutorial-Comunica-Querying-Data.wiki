@@ -69,7 +69,9 @@ const express = require('express');
 const app = express();
 const port = 3000;
 
-app.get('/', (req, res) => res.send('Hello World!'));
+app.get('/', (req, res) => {
+  res.send('Hello World!');
+});
 
 app.listen(port, () => console.log(`Example app listening on port ${port}!`));
 ```
@@ -99,7 +101,7 @@ SELECT ?name
 LIMIT 5
 ```
 
-#### 2.1 Install Comunica
+#### 2.1. Install and initialize Comunica
 
 We provide a default Comunica engine that contains most of the existing SPARQL features in the npm package `@comunica/actor-init-sparql`.
 
@@ -109,7 +111,7 @@ Add it to your package by running:
 $ npm install @comunica/actor-init-sparql
 ```
 
-Once this package is installed, let's instantiate a new engine in our Web service by adding the following code to our `index.js` file: 
+Once this package is installed, let's instantiate a new engine in our Web service by adding the following code into our `index.js` file, before the express service is started: 
 ```javascript
 const newEngine = require('@comunica/actor-init-sparql').newEngine;
 const engine = newEngine();
@@ -117,34 +119,53 @@ const engine = newEngine();
 
 This gives us a Comunica engine (`engine`) that we can use to execute SPARQL queries.
 
-For DBpedia we are going to use its [TPF](http://linkeddatafragments.org/) endpoint: http://fragments.dbpedia.org/2016-04/en . Comunica requires an array of sources as an input besides the query:
+#### 2.2 Query using Comunica
+
+Now that we have a query engine, we can start executing queries.
+Let's execute a query each time a request is being handled, by modifying our `app.get` callback.
+
+In this tutorial, we will use [DBpedia](https://wiki.dbpedia.org/) as a query source. More specifically, we are going to use its [TPF](http://linkeddatafragments.org/) endpoint: http://fragments.dbpedia.org/2016-04/en. 
+
+Comunica requires an array of sources as an input besides the query, so add the following constant sources array somewhere at the start your `index.js` file:
 ```javascript
 const sources = [
     { type: 'hypermedia', value: 'http://fragments.dbpedia.org/2016-04/en' }
 ];
 ```
-The type indicates that this is a source that can be navigated through the use of hypermedia controls.
-The type can also be set to `auto`, in that case Comunica automatically determines the type.
+The type indicates that this is a source that can be navigated through the use of _hypermedia controls_, which is what powers TPF endpoints.
+The type can also be set to `auto`, in that case Comunica automatically tries to determine the type, at the cost of an additional HTTP request.
 
-The engine can then be queried using the query function, which returns a 
-[Promise](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Guide/Using_promises) containing the result:
+In order to start a query, add the following code into our `app.get` callback:
 ```javascript
+const query = `
+PREFIX dbpedia-owl: <http://dbpedia.org/ontology/>
+PREFIX foaf: <http://xmlns.com/foaf/0.1/>
+
+SELECT ?name
+{ 
+    ?person dbpedia-owl:birthPlace <http://dbpedia.org/resource/Belgium>;
+            foaf:name ?name.
+}
+LIMIT 5
+`;
 engine.query(query, { sources: sources }).then(result => {
     // use the result here
 });
 ```
-Note that `query` is a variable containing the SPARQL query here.
+_The return value of `engine.query` is a [Promise](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Guide/Using_promises). Instead of using `.then` to get its result, you can also [`await`](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Statements/async_function) its value._
 
-#### 2.2 Handling the result stream
-Comunica returns its results as a [Stream](https://github.com/RubenVerborgh/AsyncIterator#readme),
-meaning we will need to drain the results from this stream and then return them here.
-Streams fire a `data` event if they have a result, and an `end` event if they're finished, 
+#### 2.3. Handling the result stream
+
+Comunica returns results in a _streaming_ way.
+This allows results to be processed as soon as they become available, even if the query execution takes a very long time.
+
+Result streams fire a `data` event if they have a result, and an `end` event if they're finished, 
 so we will make use of these to get our results.
-The results themselves are [Maps](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Map),
-with the keys being the variables of the query, in this case `?name`,
-and the values being [RDF.js](https://rdf.js.org/) objects.
+Each result is a [Map](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Map),
+which binds variable names (e.g. `?name`) to values.
+Each value is an [RDF.js](https://rdf.js.org/) term.
 
-We can use the following code to collect the bindings:
+Let's collect the query results by adding the following code in our `.then` callback:
 ```javascript
 const bindings = [];
 result.bindingsStream.on('data', data => bindings.push(data.get('?name').value));
@@ -155,7 +176,7 @@ Once we have all the results our server can respond with the array:
 result.bindingsStream.on('end', () => res.send(bindings));
 ```
 
-When we start our server now, we get an array of 5 names when accessing http://localhost:3000 .
+When we start our server now, we get an array of 5 names when accessing http://localhost:3000/.
 
 ### 3. Stream the results
 (_Optional: skip this step by executing `git checkout tutorial-step/3`_)
