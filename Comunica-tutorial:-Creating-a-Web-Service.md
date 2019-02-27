@@ -227,9 +227,18 @@ When you want to insert user data into queries, it is important to sanitize that
 Otherwise, data can be [injected](https://xkcd.com/327/) causing your query to suddenly destroy your own database.
 You can either go through the effort of doing this yourself, or use libraries that allow you to inject data safely.
 
-Since this is out of scope for this tutorial,
-we are not going to do this and just go for the unsafe route,
-but remember this when you're building an application on your own.
+In our case we're still quite safe since we embed the input in a string,
+so we are just going to make sure that that string can't be escaped by forbidding the use of `"` and `\` in our input:
+```javascript
+function cleanInput(str) {
+    return str.replace(/["\\]/g, '');
+}
+```
+We then have to update the line from before to clean the input:
+
+```javascript
+const city = cleanInput(req.query.city);
+```
 
 Let's add our `city` parameter into our query using
 a special string that will be replaced with the given city name every time the API is called.
