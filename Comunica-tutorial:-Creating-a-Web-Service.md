@@ -351,7 +351,7 @@ we can make use of this by sending partial HTML results back to the browser base
 
 The header of the HTML is not going to change, so that can already be sent initially,
 This includes a title based on the chosen city, and a link to your css (that we're going to write later).
-Remove all calls to `res` in your `app.get` callback, and remove them with the following:
+Remove all calls to `res` in your `app.get` callback, and replace them with the following:
 
 ```javascript
 res.set('content-type', 'text/html; charset=utf-8');
