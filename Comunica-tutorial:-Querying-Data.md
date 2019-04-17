@@ -151,6 +151,7 @@ which we also have to add.
       ]
     }
 ```
+Don't forget to restart your server afterwards!
 
 If you are less experienced with JSON-LD,
 note that multiple values for the same predicate get added in an array,
@@ -176,4 +177,142 @@ Which shows that there are two such people in Belgium!
 Again, Comunica managed to combine these two sources without having any problems with their different formats.
 As can be seen, aggregate queries are also supported.
 
+### 3. Integrating Comunica in your code
 
+In case you want to do more with Comunica data besides just looking at the results,
+it is also possible to integrate the querying engine in your project.
+In this step we are going return the results of our query through a Web API.
+Everything needed to set up an API is already done in `index.js`,
+the only thing required is to add the code that returns the results.
+For this, we made the `handleData` function,
+which takes no input and returns an array of results in a
+[Promise](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Promise).
+
+The required imports were already added as well at the top of the file:
+```javascript
+const newEngine = require('@comunica/actor-init-sparql').newEngine;
+const engine = newEngine();
+```
+
+This creates a Comunica engine that can be used for querying.
+Just as with the commands above,
+the engine requires one or more sources and a query.
+So let's define these first:
+```javascript
+    const query = `
+    PREFIX dbpedia: <http://dbpedia.org/resource/>
+    PREFIX dbbprop: <http://dbpedia.org/property/>
+    
+    SELECT * WHERE {
+        ?s dbpprop:occupation dbpedia:Computer_scientist
+    }`;
+    const sources = [
+        { type: "file", value: "http://localhost:3000/data.jsonld" },
+        { type: "hypermedia", value: "http://fragments.dbpedia.org/2016-04/en" },
+    ];
+```
+
+In this case we are going to tell the engine what kind of sources we have.
+This way it doesn't have to determine the types itself anymore,
+slightly increasing the performance.
+Our own file is of the type `file`,
+while the TPF endpoint is of `hypermedia`,
+which is a catch-all type for all sources making use of hypermedia controls.
+(In case you want Comunica to detect the types you use the type `auto`).
+
+To execute queries using the engine,
+there is the `engine.query(query, context)` function,
+with query being a query string and context a javascript object containing extra information.
+In our case we only want to add the sources,
+so our context object looks like `{ sources }`.
+This function then returns a Promise with the query results,
+which will be the promise we return from our function.
+```javascript
+    return engine.query(query, { sources }).then(result => {
+        /* USE RESULTS HERE */
+    });
+```
+
+#### 3.4 Data streams
+
+Now is a good time to mention that everything data-related in Comunica works by using streams.
+The advantage there is that you immediately get results once they're processed;
+you don't need to wait for everything to be finished before you can continue.
+This also means that the result of our query actually contains a stream of bindings.
+A full documentation of Node.js streams can be found [here](https://nodejs.org/api/stream.html).
+
+For our (and most) cases, it's important to know that these streams fire "events"
+that you can listen to with the `on` function.
+The relevant events are the `data` event, which triggers every time there is a new result,
+and the `end` event when the stream is finished.
+
+If you know that `bindingsStream` is the name of the stream in our result object,
+we can add code like this:
+
+```javascript
+    result.bindingsStream.on('data', data => {
+        /* USE BINDINGS */
+    });
+```
+
+
+#### 3.5 RDF.js
+
+Every data result in the stream is an [Immutable](https://github.com/immutable-js/immutable-js)
+[Map](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Map),
+which contains a collection of [RDF.js](https://rdf.js.org/data-model-spec/) objects.
+RDF.js is a standard for representing RDF entities in JavaScript.
+Without going too much in-depth into the spec,
+the objects representing URIs have a `value` field containing the URI.
+So if we want to store all results in an array before we return them to our API code,
+we would have something as follows:
+```javascript
+    const results = [];
+    result.bindingsStream.on('data', data => {
+        results.push(data.get('?s').value);
+    });
+```
+
+Since we are working with Promises,
+we will need to create one that only resolves when our stream is done sending data.
+We can do this as follows:
+```javascript
+    return new Promise(resolve => {
+        result.bindingsStream.on('end', () => {
+            resolve(results);
+        })
+    });
+```
+
+To summarize, this results in the following `handleData` function:
+```javascript
+function handleData () {
+    const query = `
+    PREFIX dbpedia: <http://dbpedia.org/resource/>
+    PREFIX dbbprop: <http://dbpedia.org/property/>
+    
+    SELECT * WHERE {
+        ?s dbpprop:occupation dbpedia:Computer_scientist
+    }
+    `;
+    const sources = [
+        { type: "file", value: "http://localhost:3000/data.jsonld" },
+        { type: "hypermedia", value: "http://fragments.dbpedia.org/2016-04/en" },
+    ];
+    return engine.query(query, { sources }).then(result => {
+        const results = [];
+        result.bindingsStream.on('data', data => {
+            results.push(data.get('?s').value);
+        });
+        return new Promise(resolve => {
+            result.bindingsStream.on('end', () => {
+                resolve(results);
+            })
+        });
+    });
+}
+```
+
+If you now restart your server you can see the results at http://localhost:3000.
+While this was only a small example,
+it should help you when you want to integrate Comunica in your project.
