@@ -25,7 +25,7 @@ you're assumed to be in the root folder of the project.
 2. [Adding local data](#2-adding-local-data)
 3. [Integrating Comunica in your code](#3-integrating-comunica-in-your-code)
 4. [Creating a SPARQL endpoint](#4-creating-a-sparql-endpoint)
-5. [Setting up the Web Client](#5-setting-up-the-web-client)
+5. [Setting up a Web Client](#5-setting-up-a-web-client)
 
 ### 1. Using the Comunica CLI
 
@@ -316,3 +316,32 @@ function handleData () {
 If you now restart your server you can see the results at http://localhost:3000.
 While this was only a small example,
 it should help you when you want to integrate Comunica in your project.
+
+### 4. Creating a SPARQL endpoint
+
+There are certain situations where it is required to have a SPARQL endpoint,
+because certain tools only support those for example.
+In such a case Comunica can be used to set up a SPARQL endpoint in front
+of whatever data source(s) you want.
+Let's set up a SPARQL endpoint using our own data file as an example.
+
+For this we use a different command that we got by installing `@comunica/actor-init-sparql` in step 1,
+specifically `comunica-sparql-http`.
+As before, you can also use `npm run comunica-sparql-http` if you don't have a working global install.
+
+The command takes a context object as input,
+the same kind as was used in the query function above.
+That gives us the following request:
+```bash
+comunica-sparql-http "{ \"sources\": [{ \"type\": \"file\", \"value\" : \"http://localhost:4000/data.jsonld\" }]}"
+```
+
+You now have a hosted SPARQL endpoint at http://localhost:3000/sparql .
+SPARQL endpoints can be queried by doing a GET request,
+with the SPARQL query provided in the `query` parameter.
+This means that you can see your endpoint providing results by going to 
+[http://localhost:3000/sparql?query=SELECT * WHERE {?s ?p ?o}](http://localhost:3000/sparql?query=SELECT%20*%20WHERE%20%7B%3Fs%20%3Fp%20%3Fo%7D) .
+While this introduces another delay when querying due to being a proxy,
+this can be useful in cases where SPARQL endpoints are required.
+It's also an easy way to quickly set up something so people can query your data.
+
