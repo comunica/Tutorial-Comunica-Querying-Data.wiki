@@ -117,12 +117,12 @@ we will have to host it somewhere.
 Fortunately this project has already been configured to do just that,
 which you can start by executing `node index.js`.
 This will start a local server,
-hosting the data file at http://localhost:3000/data.jsonld.
+hosting the data file at http://localhost:4000/data.jsonld.
 
 While this is running, 
 you can now use a different terminal to execute the same query over our new source of data:
 ```bash
-comunica-sparql http://localhost:3000/data.jsonld -q "SELECT * WHERE { ?s <http://dbpedia.org/property/occupation> <http://dbpedia.org/resource/Computer_scientist> }"
+comunica-sparql http://localhost:4000/data.jsonld -q "SELECT * WHERE { ?s <http://dbpedia.org/property/occupation> <http://dbpedia.org/resource/Computer_scientist> }"
 ```
 This will show you the 2 computer scientists stored in the given document.
 Note that Comunica could immediately handle this new source,
@@ -169,7 +169,7 @@ GROUP BY ?country
 ```
 with the following command
 ```
-comunica-sparql http://localhost:3000/data.jsonld http://fragments.dbpedia.org/2016-04/en -q "SELECT ?country (COUNT(?country) as ?members) WHERE { ?s <http://dbpedia.org/property/occupation> <http://dbpedia.org/resource/Computer_scientist>. ?org <http://xmlns.com/foaf/0.1/member> ?s; <http://dbpedia.org/ontology/locationCountry> ?country. } GROUP BY ?country"
+comunica-sparql http://localhost:4000/data.jsonld http://fragments.dbpedia.org/2016-04/en -q "SELECT ?country (COUNT(?country) as ?members) WHERE { ?s <http://dbpedia.org/property/occupation> <http://dbpedia.org/resource/Computer_scientist>. ?org <http://xmlns.com/foaf/0.1/member> ?s; <http://dbpedia.org/ontology/locationCountry> ?country. } GROUP BY ?country"
 ```
 
 Which shows that there are two such people in Belgium!
@@ -207,7 +207,7 @@ So let's define these first:
         ?s dbpprop:occupation dbpedia:Computer_scientist
     }`;
     const sources = [
-        { type: "file", value: "http://localhost:3000/data.jsonld" },
+        { type: "file", value: "http://localhost:4000/data.jsonld" },
         { type: "hypermedia", value: "http://fragments.dbpedia.org/2016-04/en" },
     ];
 ```
@@ -296,7 +296,7 @@ function handleData () {
     }
     `;
     const sources = [
-        { type: "file", value: "http://localhost:3000/data.jsonld" },
+        { type: "file", value: "http://localhost:4000/data.jsonld" },
         { type: "hypermedia", value: "http://fragments.dbpedia.org/2016-04/en" },
     ];
     return engine.query(query, { sources }).then(result => {
@@ -313,7 +313,7 @@ function handleData () {
 }
 ```
 
-If you now restart your server you can see the results at http://localhost:3000.
+If you now restart your server you can see the results at http://localhost:4000.
 While this was only a small example,
 it should help you when you want to integrate Comunica in your project.
 
@@ -345,3 +345,70 @@ While this introduces another delay when querying due to being a proxy,
 this can be useful in cases where SPARQL endpoints are required.
 It's also an easy way to quickly set up something so people can query your data.
 
+### 5. Setting up a Web Client
+As a final step we are going to set up our own Web-based SPARQL client,
+powered by Comunica.
+This can be useful if you want to provide visitors of your website easy access
+to your data by providing several pre-defined queries and data sources.
+
+This will require a different project though,
+the Comunica JQuery widget https://github.com/comunica/jQuery-Widget.js/ .
+You need to clone this project somewhere,
+just like you did for the tutorial project in the beginning,
+and then go in the folder and run `npm install` to install all the dependencies.
+
+There are 2 important files in the folder that are necessary
+to set up the web client just as you want it.
+The first is `settings.json`.
+This file contains all the preset datasources for the widget,
+together with the prefixes it can recognize.
+We'll just make a small change here,
+so our datasource is one of the presets.
+We'll add it as the first one in the list:
+```json
+    {
+      "name": "Our own JSON-LD file",
+      "url": "http://localhost:4000/data.jsonld"
+    },
+```
+Of course our tutorial server still needs to be running so we can access that file.
+
+The second one is the list of suggested queries provided in the Web interface.
+This one is actually generated from all the queries found in the `queries` folder.
+There are a bunch of subfolders there,
+but we're just going to add our own query in the queries folder itself.
+Add a file called `computer-scientists.sparql` (or any other name you want actually)
+to the queries folder containing the following:
+```sparql
+# 0. Countries with computer scientists
+# Datasource: http://localhost:4000/data.jsonld http://fragments.dbpedia.org/2016-04/en
+
+SELECT ?country (COUNT(?country) as ?members) WHERE {
+  ?s <http://dbpedia.org/property/occupation> <http://dbpedia.org/resource/Computer_scientist>.
+  ?org <http://xmlns.com/foaf/0.1/member> ?s;
+       <http://dbpedia.org/ontology/locationCountry> ?country.
+}
+GROUP BY ?country
+```
+
+The first 2 lines are metadata about the query.
+The first line contains where the query should be positioned in the list and its name.
+We use 0 so it will be in front of the others.
+The second one contains all the datasources which are necessary for this query.
+These will be pre-selected when the query is chosen.
+After adding this file you still need to run the script
+that generates the `queries.json` file that will be used by the application.
+Run `node queries-to-json` in the root folder of the project to do so.
+
+Now that both the datasources and queries have been configured,
+it's time to start up the app.
+The command `npm run start` will do all the necessary and start up the web server,
+which you should be able to see at http://localhost:8080 
+(it might take some time before it loads due to webpack building everything).
+
+If your server hosting the data file is still running,
+you should now be able to execute the query in the web client and see the results.
+
+If you ever want to deploy this on your server,
+there is also the command `npm run production`
+which will generate a production version of the site in the `build` folder.
