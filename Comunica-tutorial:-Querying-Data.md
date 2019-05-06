@@ -178,6 +178,7 @@ Again, Comunica managed to combine these two sources without having any problems
 As can be seen, aggregate queries are also supported.
 
 ### 3. Integrating Comunica in your code
+(_Optional: skip this step and see the results by executing `git checkout tutorial/code`_)
 
 In case you want to do more with Comunica data besides just looking at the results,
 it is also possible to integrate the querying engine in your project.
