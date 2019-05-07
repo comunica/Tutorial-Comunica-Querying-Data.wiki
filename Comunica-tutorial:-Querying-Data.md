@@ -29,25 +29,38 @@ you're assumed to be in the root folder of the project.
 
 ### 1. Using the Comunica CLI
 
-Comunica is a fully modular framework,
-meaning any valid components can be added or removed to create the functionality you want.
-Since this requires knowledge about existing packages and how to combine them,
+Comunica is a fully _modular framework_,
+which means that modules can be _added_ or _removed_ to achieve the functionality you want.
+Since the need for certain combinations of functionality is quite standard,
 there are several pre-configured packages available.
 The most important one is
 [@comunica/actor-init-sparql](https://github.com/comunica/comunica/tree/master/packages/actor-init-sparql),
 which combines all Comunica modules necessary to execute SPARQL queries over a diverse set of sources.
 
-You can install this on your system using `npm install -g @comunica/actor-init-sparql`.
-This will give you access to several commands, the important one here being `comunica-sparql`,
-which will allow you to execute SPARQL queries.
-While there are several extra options you can use, 
-the basic use is one or more sources followed by the query:
+You can install this on your system by running the following command:
+
+```bash
+npm install -g @comunica/actor-init-sparql
+```
+
+By installing this, you will be given access to several commands, the important one here being `comunica-sparql`,
+which will allow you to execute SPARQL queries from the command line.
+While there are several options you can use, 
+the basic use is to define or more sources followed by a SPARQL query string:
+
 ```bash
 comunica-sparql http://fragments.dbpedia.org/2016-04/en -q "SELECT * WHERE { ?s <http://dbpedia.org/property/occupation> <http://dbpedia.org/resource/Computer_scientist> }"
 ```
 
-Try this out now, you should get a list of all Computer Scientists on dbpedia.
-This query uses the TPF endpoint of DBpedia.
+If you try this out, you should get a list of all Computer Scientists on DBpedia:
+
+```
+[
+{"?s":"http://dbpedia.org/resource/Alex_Fielding"},
+{"?s":"http://dbpedia.org/resource/Andy_Hertzfeld"},
+{"?s":"http://dbpedia.org/resource/Barry_Leiba"},
+...
+```
 
 > Note: If you don't want to install things globally, 
 > or you are having problems with your global npm packages,
