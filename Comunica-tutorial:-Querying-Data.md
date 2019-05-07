@@ -23,7 +23,7 @@ you're assumed to be in the root folder of the project.
 
 1. [Querying from the command line](#1-querying-from-the-command-line)
 2. [Querying from different sources](#2-querying-from-different-sources)
-3. [Integrating Comunica in your code](#3-integrating-comunica-in-your-code)
+3. [Querying from JavaScript applications](#3-querying-from-javascript-applications)
 4. [Creating a SPARQL endpoint](#4-creating-a-sparql-endpoint)
 5. [Setting up a Web Client](#5-setting-up-a-web-client)
 
@@ -251,10 +251,11 @@ which will be the promise we return from our function.
 
 #### 3.2 Data streams
 
-Now is a good time to mention that everything data-related in Comunica works by using streams.
-The advantage there is that you immediately get results once they're processed;
-you don't need to wait for everything to be finished before you can continue.
-This also means that the result of our query actually contains a stream of bindings.
+Before we can start handling the results, we first have to explain the concept of _streams_.
+Internally, Comunica works asynchronously using lazy streams that only process results that are requested.
+This also means that you immediately get results once they're processed
+to avoid waiting for everything to be finished before you can continue.
+As such, the result of our query is a _stream_ of bindings.
 A full documentation of Node.js streams can be found [here](https://nodejs.org/api/stream.html).
 
 For our (and most) cases, it's important to know that these streams fire "events"
@@ -263,7 +264,7 @@ The relevant events are the `data` event, which triggers every time there is a n
 and the `end` event when the stream is finished.
 
 If you know that `bindingsStream` is the name of the stream in our result object,
-we can add code like this:
+we can add code like this to handle each result that comes in:
 
 ```javascript
     result.bindingsStream.on('data', data => {
@@ -272,16 +273,18 @@ we can add code like this:
 ```
 
 
-#### 3.5 RDF.js
+#### 3.3 RDF.js
 
 Every data result in the stream is an [Immutable](https://github.com/immutable-js/immutable-js)
 [Map](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Map),
-which contains a collection of [RDF.js](https://rdf.js.org/data-model-spec/) objects.
-RDF.js is a standard for representing RDF entities in JavaScript.
+which contains a collection of [RDF.js](https://rdf.js.org/data-model-spec/) terms.
+RDF.js is a standard for representing RDF triples and terms in JavaScript.
+
 Without going too much in-depth into the spec,
-the objects representing URIs have a `value` field containing the URI.
-So if we want to store all results in an array before we return them to our API code,
-we would have something as follows:
+all terms have a `value` field containing the URI, blank node label or raw literal value,
+where the term type is available in the `termType` field.
+For example, if we want to store all results in an array before we return them to our API code,
+we could do this as follows:
 ```javascript
     const results = [];
     result.bindingsStream.on('data', data => {
@@ -300,7 +303,7 @@ We can do this as follows:
     });
 ```
 
-To summarize, this results in the following `handleData` function:
+To summarize, the following code is needed in our `handleData` function:
 ```javascript
 function handleData () {
     const query = `
@@ -329,11 +332,9 @@ function handleData () {
 }
 ```
 
-If you now restart your server you can see the results at http://localhost:4000.
-While this was only a small example,
-it should help you when you want to integrate Comunica in your project.
+If you restart your server you can see the results at http://localhost:4000.
 
-### 4. Creating a SPARQL endpoint
+### 4. Setting up a SPARQL endpoint
 
 There are certain situations where it is required to have a SPARQL endpoint,
 because certain tools only support those for example.
