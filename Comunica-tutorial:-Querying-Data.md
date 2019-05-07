@@ -25,7 +25,7 @@ you're assumed to be in the root folder of the project.
 2. [Querying from different sources](#2-querying-from-different-sources)
 3. [Querying from JavaScript applications](#3-querying-from-javascript-applications)
 4. [Setting up a SPARQL endpoint](#4-setting-up-a-sparql-endpoint)
-5. [Setting up a Web Client](#5-setting-up-a-web-client)
+5. [Setting up a Web client](#5-setting-up-a-web-client)
 
 ### 1. Querying from the command line
 
@@ -336,19 +336,20 @@ If you restart your server you can see the results at http://localhost:4000.
 
 ### 4. Setting up a SPARQL endpoint
 
-There are certain situations where it is required to have a SPARQL endpoint,
-because certain tools only support those for example.
-In such a case Comunica can be used to set up a SPARQL endpoint in front
+In some cases, it may be required to expose your data through a SPARQL endpoint.
+In such cases Comunica can be used to set up a SPARQL endpoint in front
 of whatever data source(s) you want.
-Let's set up a SPARQL endpoint using our own data file as an example.
+In this step, we are going to expose a SPARQL endpoint over our own data file.
 
 For this we use a different command that we got by installing `@comunica/actor-init-sparql` in step 1,
 specifically `comunica-sparql-http`.
 As before, you can also use `npm run comunica-sparql-http` if you don't have a working global install.
 
-The command takes a context object as input,
+The command takes a _context object_ as input,
 the same kind as was used in the query function above.
-That gives us the following request:
+As such, we have to pass a JSON string to this command.
+
+Let's set up our SPARQL endpoint using the following command:
 ```bash
 comunica-sparql-http "{ \"sources\": [{ \"type\": \"file\", \"value\" : \"http://localhost:4000/data.jsonld\" }]}"
 ```
@@ -357,27 +358,34 @@ You now have a hosted SPARQL endpoint at http://localhost:3000/sparql .
 SPARQL endpoints can be queried by doing a GET request,
 with the SPARQL query provided in the `query` parameter.
 This means that you can see your endpoint providing results by going to 
-[http://localhost:3000/sparql?query=SELECT * WHERE {?s ?p ?o}](http://localhost:3000/sparql?query=SELECT%20*%20WHERE%20%7B%3Fs%20%3Fp%20%3Fo%7D) .
-While this introduces another delay when querying due to being a proxy,
-this can be useful in cases where SPARQL endpoints are required.
-It's also an easy way to quickly set up something so people can query your data.
+[http://localhost:3000/sparql?query=SELECT * WHERE {?s ?p ?o}](http://localhost:3000/sparql?query=SELECT%20*%20WHERE%20%7B%3Fs%20%3Fp%20%3Fo%7D).
 
-### 5. Setting up a Web Client
+Note that you can add any number of sources by adding new sources to the JSON array.
+This makes this an easy way to easily offer federated querying over any number of sources through a SPARQL endpoint, either public or locally.
+
+### 5. Setting up a Web client
+
 As a final step we are going to set up our own Web-based SPARQL client,
-powered by Comunica.
+powered by Comunica, just like on http://query.linkeddatafragments.org/.
 This can be useful if you want to provide visitors of your website easy access
-to your data by providing several pre-defined queries and data sources.
+to your data by providing several pre-defined queries and data sources,
+or if you want to expose a query engine with specific functionality.
 
-This will require a different project though,
-the Comunica JQuery widget https://github.com/comunica/jQuery-Widget.js/ .
-You need to clone this project somewhere,
-just like you did for the tutorial project in the beginning,
-and then go in the folder and run `npm install` to install all the dependencies.
+For this, we will use the Comunica JQuery widget https://github.com/comunica/jQuery-Widget.js/.
+Outside of your current project, set up this project somewhere by running the following:
+
+```bash
+git clone git@github.com:comunica/jQuery-Widget.js.git
+cd jQuery-Widget.js
+npm install
+```
 
 There are 2 important files in the folder that are necessary
-to set up the web client just as you want it.
-The first is `settings.json`.
-This file contains all the preset datasources for the widget,
+to set up the web client just as you want it: `settings.json` and `queries.json`.
+
+#### 5.1 `settings.json`
+
+`settings.json` contains all the preset datasources for the widget,
 together with the prefixes it can recognize.
 We'll just make a small change here,
 so our datasource is one of the presets.
@@ -388,14 +396,15 @@ We'll add it as the first one in the list:
       "url": "http://localhost:4000/data.jsonld"
     },
 ```
-Of course our tutorial server still needs to be running so we can access that file.
+Of course our HTTP server still needs to be running so we can access that file.
 
-The second one is the list of suggested queries provided in the Web interface.
-This one is actually generated from all the queries found in the `queries` folder.
-There are a bunch of subfolders there,
-but we're just going to add our own query in the queries folder itself.
-Add a file called `computer-scientists.sparql` (or any other name you want actually)
-to the queries folder containing the following:
+#### 5.1 `queries.json`
+
+`queries.json` contains the list of suggested queries provided in the Web interface,
+and has to be generated from all the queries found in the `queries` folder.
+
+For now, let's add our own query to the queries folder by adding a
+file called `computer-scientists.sparql` with the following contents:
 ```sparql
 # 0. Countries with computer scientists
 # Datasource: http://localhost:4000/data.jsonld http://fragments.dbpedia.org/2016-04/en
@@ -417,14 +426,16 @@ After adding this file you still need to run the script
 that generates the `queries.json` file that will be used by the application.
 Run `node queries-to-json` in the root folder of the project to do so.
 
+#### 5.3 Start the Web client
+
 Now that both the datasources and queries have been configured,
 it's time to start up the app.
 The command `npm run start` will do all the necessary and start up the web server,
 which you should be able to see at http://localhost:8080 
-(it might take some time before it loads due to webpack building everything).
+(this will take a while before it loads due to Webpack building everything for the browser).
 
 If your server hosting the data file is still running,
-you should now be able to execute the query in the web client and see the results.
+you should now be able to execute the query in the Web client and see the results.
 
 If you ever want to deploy this on your server,
 there is also the command `npm run production`
