@@ -24,7 +24,7 @@ you're assumed to be in the root folder of the project.
 1. [Querying from the command line](#1-querying-from-the-command-line)
 2. [Querying from different sources](#2-querying-from-different-sources)
 3. [Querying from JavaScript applications](#3-querying-from-javascript-applications)
-4. [Creating a SPARQL endpoint](#4-creating-a-sparql-endpoint)
+4. [Setting up a SPARQL endpoint](#4-setting-up-a-sparql-endpoint)
 5. [Setting up a Web Client](#5-setting-up-a-web-client)
 
 ### 1. Querying from the command line
