@@ -191,28 +191,32 @@ comunica-sparql http://localhost:4000/data.jsonld http://fragments.dbpedia.org/2
 Since there are no foaf links in DBpedia, only the two people from our local file are found.
 Using DBpedia, we were able to link the organization of these two people to Belgium.
 
-### 3. Integrating Comunica in your code
+### 3. Querying from JavaScript applications
 (_Optional: skip this step and see the results by executing `git checkout tutorial/code`_)
 
-In case you want to do more with Comunica data besides just looking at the results,
-it is also possible to integrate the querying engine in your project.
-In this step we are going return the results of our query through a Web API.
-Everything needed to set up an API is already done in `index.js`,
-the only thing required is to add the code that returns the results.
-For this, we made the `handleData` function,
-which takes no input and returns an array of results in a
+You can also use Comunica's querying capabilities inside JavaScript applications.
+To illustrate this, we are going return the results of a query through a Web API.
+The basics for this API are already available in `index.js`,
+we only have to add the parts that are relevant to querying.
+
+#### 3.1 Using Comunica
+
+`index.js` contains a `handleData` function stub that we will implement in this tutorial.
+It takes no input arguments and returns an array of results in a
 [Promise](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Promise).
 
-The required imports were already added as well at the top of the file:
+The required Comunica imports are available at the top of the file:
+
 ```javascript
 const newEngine = require('@comunica/actor-init-sparql').newEngine;
 const engine = newEngine();
 ```
 
-This creates a Comunica engine that can be used for querying.
-Just as with the commands above,
+The code above creates a (default) Comunica engine that can be used for SPARQL querying.
+Just as with the CLI examples above,
 the engine requires one or more sources and a query.
-So let's define these first:
+These can be defined as follows (inside the `handleData` function):
+
 ```javascript
     const query = `
     PREFIX dbpedia: <http://dbpedia.org/resource/>
@@ -227,18 +231,15 @@ So let's define these first:
     ];
 ```
 
-In this case we are going to tell the engine what kind of sources we have.
-This way it doesn't have to determine the types itself anymore,
-slightly increasing the performance.
-Our own file is of the type `file`,
+In this case, we tell the engine what kind of sources we have (`auto` would let Comunica automatically detect the source type, at some performance cost).
+Our local file is of the type `file`,
 while the TPF endpoint is of `hypermedia`,
-which is a catch-all type for all sources making use of hypermedia controls.
-(In case you want Comunica to detect the types you use the type `auto`).
+which is a catch-all type for sources that are self-descriptive using hypermedia.
 
-To execute queries using the engine,
-there is the `engine.query(query, context)` function,
+To execute queries using the newly constructed engine,
+we can use the `engine.query(query, context)` function,
 with query being a query string and context a javascript object containing extra information.
-In our case we only want to add the sources,
+In our case, we only want to add the sources,
 so our context object looks like `{ sources }`.
 This function then returns a Promise with the query results,
 which will be the promise we return from our function.
@@ -248,7 +249,7 @@ which will be the promise we return from our function.
     });
 ```
 
-#### 3.4 Data streams
+#### 3.2 Data streams
 
 Now is a good time to mention that everything data-related in Comunica works by using streams.
 The advantage there is that you immediately get results once they're processed;
