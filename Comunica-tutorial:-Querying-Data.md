@@ -69,7 +69,7 @@ If you try this out, you should get a list of all Computer Scientists on DBpedia
 
 We will cover one of the other installed commands later in the tutorial.
 
-### 2. Adding local data
+### 2. Querying from different sources
 
 The modules in our pre-configured Comunica instance provide support for querying all kinds of data _(SPARQL endpoints, TPF entrypoints, RDF files, ...)_.
 In this step, we will query an RDF file that we can modify locally.
@@ -119,34 +119,38 @@ or, in case the language or type have to be defined,
 as an object where the `@value` key links to the value
 and `@language` can be used to indicate the language of the string.
 
-#### 2.2 Querying the local file
+#### 2.2 Querying our local file
 
-To query the triples in our file,
-we will have to host it somewhere.
-(There actually is a module that can also query local files but this is not included in the default install).
+In order to query the RDF triples from our file,
+we have to make it available on a dereferencable URL _(unless you use [the Comunica instance that queries from local files](https://github.com/comunica/comunica/tree/master/packages/actor-init-sparql-file#readme))_.
+
 Fortunately this project has already been configured to do just that,
 which you can start by executing `node index.js`.
 This will start a local server,
 hosting the data file at http://localhost:4000/data.jsonld.
 
 While this is running, 
-you can now use a different terminal to execute the same query over our new source of data:
+open a new terminal window to execute the following query over our new source of data:
+
 ```bash
 comunica-sparql http://localhost:4000/data.jsonld -q "SELECT * WHERE { ?s <http://dbpedia.org/property/occupation> <http://dbpedia.org/resource/Computer_scientist> }"
 ```
+
 This will show you the 2 computer scientists stored in the given document.
-Note that Comunica could immediately handle this new source,
+Notice how Comunica could immediately handle this new source,
 without us telling it that it is now a JSON-LD file instead of a TPF endpoint.
 
-Since we are working with Linked Data,
-we want to link our data to already existing datasets so we can execute more advanced queries.
-For this we are first going to add some more triples to our document.
-Feel free to add your own triples in there meanwhile.
-We are going to add the fact that the two people in there
+#### 2.3 Querying over multiple sources
+
+The real power of Linked Data becomes apparent when you can combine data from _multiple sources_,
+which is possible with Comunica.
+
+To illustrate this, we are going to add some more triples to our document that describe links to other sources.
+Concretely, we are going to add the fact that the two people in our document
 are a member of IMEC (http://dbpedia.org/resource/IMEC)
 using the foaf (http://xmlns.com/foaf/0.1/) ontology.
 
-Since we're going to use foaf we add it in our context with
+Since we're going to use foaf we add it in our JSON-LD context with
 ```json
     "foaf": "http://xmlns.com/foaf/0.1/"
 ```
@@ -167,8 +171,8 @@ If you are less experienced with JSON-LD,
 note that multiple values for the same predicate get added in an array,
 since it is impossible to have duplicate keys in the same JSON object.
 
-If we now want to find out for every country how many Computer scientists are working there,
-we can execute the following query:
+With this new information,
+we can find out how many Computer scientists are working in every country using the following query:
 ```sparql
 SELECT ?country (COUNT(?country) as ?members) WHERE { 
   ?s <http://dbpedia.org/property/occupation> <http://dbpedia.org/resource/Computer_scientist>.
@@ -177,15 +181,15 @@ SELECT ?country (COUNT(?country) as ?members) WHERE {
 }
 GROUP BY ?country
 ```
-with the following command
+
+This query can be executed over our local file, and the DBpedia TPF entrypoint as follows:
+
 ```
 comunica-sparql http://localhost:4000/data.jsonld http://fragments.dbpedia.org/2016-04/en -q "SELECT ?country (COUNT(?country) as ?members) WHERE { ?s <http://dbpedia.org/property/occupation> <http://dbpedia.org/resource/Computer_scientist>. ?org <http://xmlns.com/foaf/0.1/member> ?s; <http://dbpedia.org/ontology/locationCountry> ?country. } GROUP BY ?country"
 ```
 
-Which shows that there are two such people in Belgium!
-(And that there are no other foaf links in DBpedia).
-Again, Comunica managed to combine these two sources without having any problems with their different formats.
-As can be seen, aggregate queries are also supported.
+Since there are no foaf links in DBpedia, only the two people from our local file are found.
+Using DBpedia, we were able to link the organization of these two people to Belgium.
 
 ### 3. Integrating Comunica in your code
 (_Optional: skip this step and see the results by executing `git checkout tutorial/code`_)
