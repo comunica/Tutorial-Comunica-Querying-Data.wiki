@@ -27,7 +27,7 @@ you're assumed to be in the root folder of the project.
 4. [Creating a SPARQL endpoint](#4-creating-a-sparql-endpoint)
 5. [Setting up a Web Client](#5-setting-up-a-web-client)
 
-### 1. Using the Comunica CLI
+### 1. Querying from the command line
 
 Comunica is a fully _modular framework_,
 which means that modules can be _added_ or _removed_ to achieve the functionality you want.
