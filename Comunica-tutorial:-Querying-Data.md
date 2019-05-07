@@ -21,7 +21,7 @@ you're assumed to be in the root folder of the project.
 
 ## Steps
 
-1. [Using the Comunica CLI](#1-using-the-comunica-cli)
+1. [Querying from the command line](#1-querying-from-the-command-line)
 2. [Adding local data](#2-adding-local-data)
 3. [Integrating Comunica in your code](#3-integrating-comunica-in-your-code)
 4. [Creating a SPARQL endpoint](#4-creating-a-sparql-endpoint)
