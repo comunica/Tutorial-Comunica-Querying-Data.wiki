@@ -71,18 +71,15 @@ We will cover one of the other installed commands later in the tutorial.
 
 ### 2. Adding local data
 
-The modules in our pre-configured Comunica provide support for querying all kinds of data,
-not just TPF endpoints.
-We will try this out by querying a file containing data of our own.
+The modules in our pre-configured Comunica instance provide support for querying all kinds of data _(SPARQL endpoints, TPF entrypoints, RDF files, ...)_.
+In this step, we will query an RDF file that we can modify locally.
 In the `public` folder of this project you can find the file `data.jsonld`,
 which already contains some triples to start from.
 
 #### 2.1 JSON-LD
 
 The data is provided in the [JSON-LD](https://json-ld.org/) format.
-This is also the format we use internally for Comunica,
-although other RDF formats are also supported,
-and will also be used in the second tutorial.
+We also use this format typically for configuration files within Comunica, as this works well together with JavaScript.
 
 This subsection contains a (really) basic explanation of how the format works,
 so if you already know this you can skip to [2.2](#5-querying-the-local-file).
