@@ -22,7 +22,7 @@ you're assumed to be in the root folder of the project.
 ## Steps
 
 1. [Querying from the command line](#1-querying-from-the-command-line)
-2. [Adding local data](#2-adding-local-data)
+2. [Querying from different sources](#2-querying-from-different-sources)
 3. [Integrating Comunica in your code](#3-integrating-comunica-in-your-code)
 4. [Creating a SPARQL endpoint](#4-creating-a-sparql-endpoint)
 5. [Setting up a Web Client](#5-setting-up-a-web-client)
