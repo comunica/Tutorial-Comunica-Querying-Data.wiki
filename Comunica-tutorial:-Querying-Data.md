@@ -214,10 +214,12 @@ SELECT ?country (COUNT(?country) as ?members) WHERE {
 GROUP BY ?country
 ```
 
-This query can be executed over our local file, and the DBpedia TPF entrypoint as follows:
+Since this is a larger query, let's create a separate file for it.
+Create a file called `query.sparql` and copy the above query in there.
+You can then use that file to execute the query over our local file and the DBpedia TPF entrypoint as follows:
 
 ```
-comunica-sparql http://localhost:8080/data.jsonld http://fragments.dbpedia.org/2016-04/en -q "SELECT ?country (COUNT(?country) as ?members) WHERE { ?s <http://dbpedia.org/property/occupation> <http://dbpedia.org/resource/Computer_scientist>. ?org <http://xmlns.com/foaf/0.1/member> ?s; <http://dbpedia.org/ontology/locationCountry> ?country. } GROUP BY ?country"
+comunica-sparql http://localhost:8080/data.jsonld http://fragments.dbpedia.org/2016-04/en -f query.sparql
 ```
 
 Since there are no foaf links in DBpedia, only the two people from our local file are found.
@@ -336,7 +338,7 @@ We can do this as follows:
 
 To summarize, the following code is needed in our `handleData` function:
 ```javascript
-function handleData () {
+async function handleData () {
     const query = `
     PREFIX dbpedia: <http://dbpedia.org/resource/>
     PREFIX dbbprop: <http://dbpedia.org/property/>
