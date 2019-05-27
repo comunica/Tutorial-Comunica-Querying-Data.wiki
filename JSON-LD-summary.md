@@ -1,5 +1,3 @@
-# JSON-LD summary
-
 This summary provides some extra details on JSON-LD to aid in the [[Querying Data tutorial|Comunica-tutorial:-Querying-Data]].
 
 The given JSON-LD file corresponds to the following 4 triples:
