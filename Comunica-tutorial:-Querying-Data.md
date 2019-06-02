@@ -46,7 +46,7 @@ npm install -g @comunica/actor-init-sparql
 By installing this, you will be given access to several commands, the important one here being `comunica-sparql`,
 which will allow you to execute SPARQL queries from the command line.
 While there are several options you can use, 
-the basic use is to define or more sources (such as the [DBpedia TPF entrypoint](http://fragments.dbpedia.org/2016-04/en)) followed by a SPARQL query string:
+the basic use is to define one or more sources (such as the [DBpedia TPF entrypoint](http://fragments.dbpedia.org/2016-04/en)) followed by a SPARQL query string:
 
 ```bash
 comunica-sparql http://fragments.dbpedia.org/2016-04/en -q "SELECT * WHERE { ?s <http://dbpedia.org/property/occupation> <http://dbpedia.org/resource/Computer_scientist> }"
