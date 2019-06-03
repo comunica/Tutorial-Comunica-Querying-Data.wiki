@@ -14,7 +14,7 @@ You will need the following to follow this tutorial:
 * Any kind of editor that be used to edit JavaScript files.
 
 Before we start, clone this repository somewhere 
-using `git clone git@github.com:comunica/Tutorial-Comunica-Web-Service.git`, 
+using `git clone https://github.com/comunica/Tutorial-Comunica-Querying-Data.git`, 
 and go in the resulting folder to run `npm install`.
 Unless otherwise noted in the tutorial,
 you're assumed to be in the root folder of the project.
