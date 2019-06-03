@@ -409,7 +409,7 @@ For this, we will use the Comunica JQuery widget https://github.com/comunica/jQu
 Outside of your current project, set up this project somewhere by running the following:
 
 ```bash
-git clone git@github.com:comunica/jQuery-Widget.js.git
+git clone https://github.com/comunica/jQuery-Widget.js.git
 cd jQuery-Widget.js
 npm install
 ```
