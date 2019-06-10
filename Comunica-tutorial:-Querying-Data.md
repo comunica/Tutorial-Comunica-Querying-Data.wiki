@@ -113,7 +113,7 @@ We also use this format typically for configuration files within Comunica, as th
 
 If you are not familiar with JSON-LD, some more details can be found on a separate wiki [[page|JSON‐LD-summary]].
 
-Start by creating a file called `data.jsonld` in the folder `public` of the project.
+Start by creating a file called `data.jsonld` in the root folder of the project.
 In this file we are going to add our RDF data.
 For our tutorial, we are going to add the following triples:
 ```json
