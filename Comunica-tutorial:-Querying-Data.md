@@ -478,6 +478,7 @@ by adding `--port 4000` to the start command in its `package.json` file)
 
 If your server hosting the data file is still running,
 you should now be able to execute the query in the Web client and see the results.
+> Note: this will actually not work currently, this is due to http-server not returning the correct content-type
 
 If you ever want to deploy this on your server,
 there is also the command `npm run production`
