@@ -66,6 +66,11 @@ If you try this out, you should get a list of all Computer Scientists on DBpedia
 > or you are having problems with your global npm packages,
 > you can replace `comunica-sparql` with `npm run comunica-sparql`,
 > which will run the version you installed globally with `npm install` above.
+> 
+> You will need to add a double dash after the command for additional parameters so the example above becomes 
+> ```bash
+> comunica-sparql http://fragments.dbpedia.org/2016-04/en -- -q "SELECT * WHERE { ?s <http://dbpedia.org/property/occupation> <http://dbpedia.org/resource/Computer_scientist> }"
+> ```
 
 You can see more of the options with the `-h` parameter,
 which will give you the following:
