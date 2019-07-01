@@ -69,7 +69,7 @@ If you try this out, you should get a list of all Computer Scientists on DBpedia
 > 
 > You will need to add a double dash after the command for additional parameters so the example above becomes 
 > ```bash
-> comunica-sparql http://fragments.dbpedia.org/2016-04/en -- -q "SELECT * WHERE { ?s <http://dbpedia.org/property/occupation> <http://dbpedia.org/resource/Computer_scientist> }"
+> npm run comunica-sparql -- http://fragments.dbpedia.org/2016-04/en -q "SELECT * WHERE { ?s <http://dbpedia.org/property/occupation> <http://dbpedia.org/resource/Computer_scientist> }"
 > ```
 
 You can see more of the options with the `-h` parameter,
