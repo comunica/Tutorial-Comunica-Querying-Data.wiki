@@ -153,12 +153,13 @@ we have to make it available on a dereferencable URL
 _(unless you use [the Comunica instance that queries from local files](https://github.com/comunica/comunica/tree/master/packages/actor-init-sparql-file#readme))_.
 
 We are going to use a simple http server module for that called [http-server](https://www.npmjs.com/package/http-server).
-After installing this module globally with `npm install -g http-server` you can host your data file by simply running `http-server`
+After installing this module globally with `npm install -g http-server` you can host your data file by simply running `http-server --cors`
 in the root folder of the project.
 This will host all files there on port 8080, meaning you should find your file at http://localhost:8080/data.jsonld.
+The `--cors` flag will be necessary for one of the later steps in the tutorial.
 
 > Note: As before, the project also contains a local version of `http-server`
-> which you can run with `npm run http-server`.
+> which you can run with `npm run http-server -- --cors`.
 
 While this is running, 
 open a new terminal window to execute the following query over our new source of data:
@@ -478,7 +479,6 @@ by adding `--port 4000` to the start command in its `package.json` file)
 
 If your server hosting the data file is still running,
 you should now be able to execute the query in the Web client and see the results.
-> Note: this last step is currently not working
 
 If you ever want to deploy this on your server,
 there is also the command `npm run production`
