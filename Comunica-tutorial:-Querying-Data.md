@@ -355,7 +355,7 @@ async function handleData () {
     `;
     const sources = [
         { type: "file", value: "http://localhost:8080/data.jsonld" },
-        { type: "hypermedia", value: "http://fragments.dbpedia.org/2016-04/en" },
+        { type: "hypermedia", value: "https://fragments.dbpedia.org/2016-04/en" },
     ];
     const result = await engine.query(query, { sources });
     const results = [];
@@ -447,7 +447,7 @@ For now, let's add our own query to the queries folder by adding a
 file called `computer-scientists.sparql` with the following contents:
 ```sparql
 # 0. Countries with computer scientists
-# Datasource: http://localhost:8080/data.jsonld http://fragments.dbpedia.org/2016-04/en
+# Datasource: http://localhost:8080/data.jsonld https://fragments.dbpedia.org/2016-04/en
 
 SELECT ?country (COUNT(?country) as ?members) WHERE {
   ?s <http://dbpedia.org/property/occupation> <http://dbpedia.org/resource/Computer_scientist>.
