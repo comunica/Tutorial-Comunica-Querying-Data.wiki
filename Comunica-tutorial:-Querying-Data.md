@@ -267,7 +267,7 @@ These can be defined as follows (inside the `handleData` function):
     }`;
     const sources = [
         { type: "file", value: "http://localhost:8080/data.jsonld" },
-        { type: "hypermedia", value: "http://fragments.dbpedia.org/2016-04/en" },
+        { type: "hypermedia", value: "https://fragments.dbpedia.org/2016-04/en" },
     ];
 ```
 
