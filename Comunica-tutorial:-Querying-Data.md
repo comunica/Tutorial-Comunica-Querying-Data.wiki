@@ -46,10 +46,10 @@ npm install -g @comunica/actor-init-sparql
 By installing this, you will be given access to several commands, the important one here being `comunica-sparql`,
 which will allow you to execute SPARQL queries from the command line.
 While there are several options you can use, 
-the basic use is to define one or more sources (such as the [DBpedia TPF entrypoint](http://fragments.dbpedia.org/2016-04/en)) followed by a SPARQL query string:
+the basic use is to define one or more sources (such as the [DBpedia TPF entrypoint](https://fragments.dbpedia.org/2016-04/en)) followed by a SPARQL query string:
 
 ```bash
-comunica-sparql http://fragments.dbpedia.org/2016-04/en -q "SELECT * WHERE { ?s <http://dbpedia.org/property/occupation> <http://dbpedia.org/resource/Computer_scientist> }"
+comunica-sparql https://fragments.dbpedia.org/2016-04/en -q "SELECT * WHERE { ?s <http://dbpedia.org/property/occupation> <http://dbpedia.org/resource/Computer_scientist> }"
 ```
 
 If you try this out, you should get a list of all Computer Scientists on DBpedia:
@@ -69,7 +69,7 @@ If you try this out, you should get a list of all Computer Scientists on DBpedia
 > 
 > You will need to add a double dash after the command for additional parameters so the example above becomes 
 > ```bash
-> npm run comunica-sparql -- http://fragments.dbpedia.org/2016-04/en -q "SELECT * WHERE { ?s <http://dbpedia.org/property/occupation> <http://dbpedia.org/resource/Computer_scientist> }"
+> npm run comunica-sparql -- https://fragments.dbpedia.org/2016-04/en -q "SELECT * WHERE { ?s <http://dbpedia.org/property/occupation> <http://dbpedia.org/resource/Computer_scientist> }"
 > ```
 
 You can see more of the options with the `-h` parameter,
@@ -101,7 +101,7 @@ Options:
 The `--listformats` option can be useful to help decide which output format you want.
 For example, we can also output the results of a CONSTRUCT query to JSON-LD by adding `-t application/ld+json`:
 ```bash
-comunica-sparql http://fragments.dbpedia.org/2016-04/en -q "CONSTRUCT WHERE { ?s <http://dbpedia.org/property/occupation> <http://dbpedia.org/resource/Computer_scientist> }" -t application/ld+json
+comunica-sparql https://fragments.dbpedia.org/2016-04/en -q "CONSTRUCT WHERE { ?s <http://dbpedia.org/property/occupation> <http://dbpedia.org/resource/Computer_scientist> }" -t application/ld+json
 ```
 
 We will cover one of the other installed commands later in the tutorial.
@@ -225,7 +225,7 @@ Create a file called `query.sparql` and copy the above query in there.
 You can then use that file to execute the query over our local file and the DBpedia TPF entrypoint as follows:
 
 ```
-comunica-sparql http://localhost:8080/data.jsonld http://fragments.dbpedia.org/2016-04/en -f query.sparql
+comunica-sparql http://localhost:8080/data.jsonld https://fragments.dbpedia.org/2016-04/en -f query.sparql
 ```
 
 Since there are no foaf links in DBpedia, only the two people from our local file are found.
