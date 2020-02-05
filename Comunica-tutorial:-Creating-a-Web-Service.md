@@ -127,12 +127,12 @@ This gives us a Comunica engine (`engine`) that we can use to execute SPARQL que
 Now that we have a query engine, we can start executing queries.
 Let's execute a query each time a request is being handled, by modifying our `app.get` callback.
 
-In this tutorial, we will use [DBpedia](https://wiki.dbpedia.org/) as a query source. More specifically, we are going to use its [TPF](http://linkeddatafragments.org/) endpoint: http://fragments.dbpedia.org/2016-04/en. 
+In this tutorial, we will use [DBpedia](https://wiki.dbpedia.org/) as a query source. More specifically, we are going to use its [TPF](http://linkeddatafragments.org/) endpoint: https://fragments.dbpedia.org/2016-04/en. 
 
 Comunica requires an array of sources as an input besides the query, so add the following constant sources array somewhere at the start your `index.js` file:
 ```javascript
 const sources = [
-    { type: 'hypermedia', value: 'http://fragments.dbpedia.org/2016-04/en' }
+    { type: 'hypermedia', value: 'https://fragments.dbpedia.org/2016-04/en' }
 ];
 ```
 The type indicates that this is a source that can be navigated through the use of _hypermedia controls_, which is what powers TPF endpoints.
@@ -271,7 +271,7 @@ Now try calling your API with some (Belgian) city names as parameter: http://loc
 ### 5. Federated querying
 (_Optional: skip this step by executing `git checkout tutorial-step/5`_)
 
-So far we have been querying _a single source_ (http://fragments.dbpedia.org/2016-04/en) for our results.
+So far we have been querying _a single source_ (https://fragments.dbpedia.org/2016-04/en) for our results.
 However, one of the advantages of linked data is being able to easily combine results from _different sources_,
 so we want to make use of that in our Web service.
 
@@ -286,7 +286,7 @@ Replace your `sources` constant with the following:
 
 ```javascript
 const sources = [
-    { type: 'hypermedia', value: 'http://fragments.dbpedia.org/2016-04/en' },
+    { type: 'hypermedia', value: 'https://fragments.dbpedia.org/2016-04/en' },
     { type: 'hypermedia', value: 'http://data.linkeddatafragments.org/viaf' },
     { type: 'hypermedia', value: 'http://data.linkeddatafragments.org/harvard' }
 ];
