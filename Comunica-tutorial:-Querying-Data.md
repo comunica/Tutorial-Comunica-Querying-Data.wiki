@@ -471,7 +471,7 @@ Run `node queries-to-json` in the root folder of the project to do so.
 Now that both the datasources and queries have been configured,
 it's time to start up the app.
 The command `npm dev` will do all the necessary and start up the web server,
-which you should be able to see at http://localhost:8081 
+which you should be able to see at http://localhost:8080 
 (this will take a while before it loads due to Webpack building everything for the browser).
 Make sure your http-server is still running with the data file.
 (If you are having port problems, you can change the port the web client is running on
