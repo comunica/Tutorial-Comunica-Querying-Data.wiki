@@ -1,3 +1,5 @@
+## DEPRECATED: This guide has been replaced with several [getting started with querying guides](https://comunica.dev/docs/query/getting_started/)
+
 This is a tutorial showcasing in which ways you can query data using
 [Comunica](https://github.com/comunica/comunica).
 
